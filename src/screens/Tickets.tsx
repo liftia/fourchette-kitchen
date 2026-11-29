@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { LoadError } from '../components/LoadError.tsx'
 import { TicketCard } from '../components/TicketCard.tsx'
 import type { Ticket, TicketStatus } from '../contract.ts'
@@ -39,24 +40,34 @@ export function Tickets({ report }: Props) {
         Rafraîchir
       </Button>
       {tickets.length === 0 && <p className="font-heading text-3xl font-bold">Aucun ticket. La cuisine reste à votre écoute.</p>}
-      <div className="grid grid-cols-3 gap-4">
-        {COLUMNS.map((status) => {
-          const column = tickets.filter((ticket) => ticket.status === status)
-          return (
-            <section key={status} aria-label={STATUS_LABELS[status]} className="group bg-muted flex min-h-44 flex-col gap-4 rounded-lg p-3">
-              <h2 className="font-heading flex items-center gap-2.5 px-0.5 pt-1 text-3xl leading-none font-extrabold">
-                <span
-                  aria-hidden="true"
-                  className="group-last:bg-foreground size-5 shrink-0 rounded-full border-[3px] group-nth-2:bg-linear-[90deg,var(--foreground)_50%,transparent_50%]"
-                />
-                {STATUS_LABELS[status]} <span className="font-mono text-2xl font-bold">({column.length})</span>
-              </h2>
-              {column.map((ticket) => (
-                <TicketCard key={ticket.id} ticket={ticket} busy={busy} onAdvance={() => advance(ticket)} />
-              ))}
-            </section>
-          )
-        })}
+      <div className="grid grid-cols-[1fr_17rem] items-start gap-4">
+        <div className="grid grid-cols-3 gap-4">
+          {COLUMNS.map((status) => {
+            const column = tickets.filter((ticket) => ticket.status === status)
+            return (
+              <section key={status} aria-label={STATUS_LABELS[status]} className="group bg-muted flex min-h-44 flex-col gap-4 rounded-lg p-3">
+                <h2 className="font-heading flex items-center gap-2.5 px-0.5 pt-1 text-3xl leading-none font-extrabold">
+                  <span
+                    aria-hidden="true"
+                    className="group-last:bg-foreground size-5 shrink-0 rounded-full border-[3px] group-nth-2:bg-linear-[90deg,var(--foreground)_50%,transparent_50%]"
+                  />
+                  {STATUS_LABELS[status]} <span className="font-mono text-2xl font-bold">({column.length})</span>
+                </h2>
+                {column.map((ticket) => (
+                  <TicketCard key={ticket.id} ticket={ticket} busy={busy} onAdvance={() => advance(ticket)} />
+                ))}
+              </section>
+            )
+          })}
+        </div>
+        <Card aria-label="Ardoise" className="text-foreground border-4 bg-black/40">
+          <CardHeader>
+            <CardTitle className="font-heading border-b-[3px] pb-2.5 text-3xl leading-none font-extrabold">Ardoise</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-xl font-bold">Ardoise vide. Tout est encore possible.</p>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )
