@@ -60,12 +60,12 @@ export function Tickets({ report }: Props) {
             )
           })}
         </div>
-        <Card aria-label="Ardoise" className="text-foreground border-4 bg-black/40">
+        <Card aria-label="Quantités limitées" className="text-foreground border-4 bg-black/40">
           <CardHeader>
-            <CardTitle className="font-heading border-b-[3px] pb-2.5 text-3xl leading-none font-extrabold">Ardoise</CardTitle>
+            <CardTitle className="font-heading border-b-[3px] pb-2.5 text-3xl leading-none font-extrabold">Quantités limitées</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xl font-bold">Ardoise vide. Tout est encore possible.</p>
+            <p className="text-xl font-bold">Les plats en quantité limitée s'afficheront ici.</p>
           </CardContent>
         </Card>
       </div>
