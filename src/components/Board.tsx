@@ -28,21 +28,21 @@ export function Board({ lines, error, reload, report }: Props) {
   }
 
   return (
-    <Card aria-label="Ardoise" className="text-foreground border-4 bg-black/40">
+    <Card aria-label="Quantités limitées" className="text-foreground border-4 bg-black/40">
       <CardHeader>
-        <CardTitle className="font-heading border-b-[3px] pb-2.5 text-3xl leading-none font-extrabold">Ardoise</CardTitle>
+        <CardTitle className="font-heading border-b-[3px] pb-2.5 text-3xl leading-none font-extrabold">Quantités limitées</CardTitle>
       </CardHeader>
       <CardContent>
         {error !== null && (
           <div role="status" className="flex flex-col items-start gap-2">
-            <p>Ardoise indisponible : {error}</p>
+            <p>Quantités limitées indisponibles : {error}</p>
             <Button variant="outline" size="sm" onClick={reload}>
               Réessayer
             </Button>
           </div>
         )}
         {error === null && lines?.length === 0 && (
-          <p className="text-xl font-bold">Ardoise vide. Tout est encore possible.</p>
+          <p className="text-xl font-bold">Aucun plat en quantité limitée pour ce service.</p>
         )}
         <ul className="flex flex-col gap-4">
           {(error === null ? (lines ?? []) : []).map((line) => (
