@@ -1,10 +1,11 @@
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Board } from '../components/Board.tsx'
 import { LoadError } from '../components/LoadError.tsx'
 import { TicketCard } from '../components/TicketCard.tsx'
-import type { Ticket, TicketStatus } from '../contract.ts'
+import type { BoardLine, Ticket, TicketStatus } from '../contract.ts'
 import { call, sentence } from '../lib/api.ts'
 import { STATUS_LABELS } from '../lib/labels.ts'
+import { expected } from '../lib/ticket.ts'
 import { useData } from '../lib/useData.ts'
 import { useLock } from '../lib/useLock.ts'
 
@@ -17,12 +18,19 @@ export const COLUMNS: TicketStatus[] = ['todo', 'in-progress', 'ready']
 export function Tickets({ report }: Props) {
   const { data: tickets, error, reload } = useData<Ticket[]>('/api/kitchen/tickets')
 
+  const board = useData<BoardLine[]>('/api/kitchen/board')
+
   const { busy, guard } = useLock()
 
-  function advance(ticket: Ticket) {
+  async function refresh() {
+    await Promise.all([reload(), board.reload()])
+  }
+
+  function act(ticket: Ticket, gesture: 'advance' | 'seen') {
     return guard(async () => {
       try {
-        await call<Ticket>('POST', `/api/kitchen/tickets/${ticket.id}/advance`)
+        const body = gesture === 'seen' ? { text: ticket.banner?.text } : { expected: expected(ticket) }
+        await call<Ticket>('POST', `/api/kitchen/tickets/${ticket.id}/${gesture}`, body)
         report(null)
       } catch (e) {
         report(sentence(e))
@@ -36,7 +44,7 @@ export function Tickets({ report }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Button variant="outline" className="self-start" onClick={reload}>
+      <Button variant="outline" className="self-start" onClick={refresh}>
         Rafraîchir
       </Button>
       {tickets.length === 0 && <p className="font-heading text-3xl font-bold">Aucun ticket. La cuisine reste à votre écoute.</p>}
@@ -54,20 +62,19 @@ export function Tickets({ report }: Props) {
                   {STATUS_LABELS[status]} <span className="font-mono text-2xl font-bold">({column.length})</span>
                 </h2>
                 {column.map((ticket) => (
-                  <TicketCard key={ticket.id} ticket={ticket} busy={busy} onAdvance={() => advance(ticket)} />
+                  <TicketCard
+                    key={ticket.id}
+                    ticket={ticket}
+                    busy={busy}
+                    onAdvance={() => act(ticket, 'advance')}
+                    onSeen={() => act(ticket, 'seen')}
+                  />
                 ))}
               </section>
             )
           })}
         </div>
-        <Card aria-label="Ardoise" className="text-foreground border-4 bg-black/40">
-          <CardHeader>
-            <CardTitle className="font-heading border-b-[3px] pb-2.5 text-3xl leading-none font-extrabold">Ardoise</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xl font-bold">Ardoise vide. Tout est encore possible.</p>
-          </CardContent>
-        </Card>
+        <Board lines={board.data} error={board.error} reload={board.reload} report={report} />
       </div>
     </div>
   )

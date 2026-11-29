@@ -85,6 +85,9 @@
     height: 8px;
     background: radial-gradient(circle at 8px 0, var(--muted) 5px, transparent 5.6px) 0 0 / 16px 8px repeat-x;
   }
+  .hatched {
+    background-image: repeating-linear-gradient(135deg, transparent 0 12px, #DDE1D6 12px 15px);
+  }
   .stripes {
     padding-top: 1.5rem;
     background-image: repeating-linear-gradient(135deg, var(--card-foreground) 0 10px, #FFFFFF 10px 20px);

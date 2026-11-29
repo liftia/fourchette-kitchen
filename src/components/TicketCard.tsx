@@ -6,19 +6,22 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import type { Ticket } from '../contract.ts'
 import { quantity } from '../lib/format.ts'
+import { allStruck } from '../lib/ticket.ts'
 
 type Props = {
   ticket: Ticket
   busy: boolean
   onAdvance: () => void
+  onSeen: () => void
 }
 
-export function TicketCard({ ticket, busy, onAdvance }: Props) {
+export function TicketCard({ ticket, busy, onAdvance, onSeen }: Props) {
   const banner = ticket.banner ?? null
-  const alert = banner?.level === 'alert'
+  const toSee = banner?.level === 'alert'
+  const toRemove = allStruck(ticket)
 
   return (
-    <Card className={cn('slip rounded-t-none pt-5', alert && 'outline-destructive outline-6')}>
+    <Card className={cn('slip rounded-t-none pt-5', toSee && 'outline-destructive outline-6', toRemove && 'hatched')}>
       <CardHeader>
         <CardTitle className="border-card-foreground flex items-center justify-between gap-2 border-b-[3px] pb-2.5">
           <span className="font-mono text-4xl leading-none font-bold tracking-tight">n° {ticket.number}</span>
@@ -37,8 +40,20 @@ export function TicketCard({ ticket, busy, onAdvance }: Props) {
             role={banner.level === 'alert' ? 'alert' : 'note'}
           >
             <AlertTitle className="font-heading flex min-w-0 flex-wrap items-center justify-end gap-2 text-[22px] leading-tight font-extrabold">
-              {alert && <TriangleAlert className="size-8 shrink-0" />}
+              {toSee && <TriangleAlert className="size-8 shrink-0" />}
               <span className="flex-1">{banner.text}</span>
+              {toSee && (
+                <Button
+                  variant="destructive"
+                  size="xl"
+                  className="min-w-0 px-3"
+                  aria-label={`Allergie vue, ticket n° ${ticket.number}`}
+                  disabled={busy}
+                  onClick={onSeen}
+                >
+                  Vu
+                </Button>
+              )}
             </AlertTitle>
           </Alert>
         )}
@@ -63,11 +78,11 @@ export function TicketCard({ ticket, busy, onAdvance }: Props) {
         <Button
           size="xl"
           className="self-end"
-          aria-label={`Faire avancer le ticket n° ${ticket.number}`}
-          disabled={busy}
+          aria-label={toRemove ? `Retirer le ticket n° ${ticket.number}` : `Faire avancer le ticket n° ${ticket.number}`}
+          disabled={busy || (toSee && !toRemove)}
           onClick={onAdvance}
         >
-          →
+          {toRemove ? 'Retirer' : '→'}
         </Button>
       </CardContent>
     </Card>
